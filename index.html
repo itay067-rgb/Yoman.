@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="יומן">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2f6f5e">
+<script>
+/* הדביקו כאן את הגדרות Firebase שלכם (ראו הוראות) */
+window.FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBUmhFUx_oqsfv8vypynVXjxAo_nuG5VoU",
+  authDomain: "yoman-72897.firebaseapp.com",
+  projectId: "yoman-72897",
+  appId: "1:1062914079858:web:2d36378514bca003ac96eb"
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@hebcal/core@5.10.1/dist/bundle.min.js"></script>
+<title>יומן משותף</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f4ef;--card:#fff;--tx:#222;--mu:#777;--ac:#2f6f5e;--ac2:#e3f0ec;--bd:#e4e0d6;--dng:#b3261e;--hol:#a8620f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1c1a;--card:#262826;--tx:#eee;--mu:#9a9a94;--ac:#6fc2a9;--ac2:#25382f;--bd:#3a3c38;--dng:#f2837b;--hol:#e0a85a}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*:before,*:after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding:14px}
+h1{font-size:20px;margin:4px 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:12px}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:600}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:6px 12px}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac)}
+button.d{color:var(--dng)}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.dn{text-align:center;color:var(--mu);font-size:12px}
+.day{aspect-ratio:1;border-radius:10px;border:1px solid transparent;background:transparent;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;font-size:14px}
+.day:hover{background:var(--ac2)}
+.day.t{border-color:var(--ac)}
+.day.s{background:var(--ac);color:#fff}
+.dot{font-size:10px;color:var(--ac);margin-top:auto}
+.day.s .dot{color:#fff}
+.e{border:1px solid var(--bd);border-radius:10px;padding:8px 10px;margin-top:8px}
+.e b{display:block}
+.m{font-size:12px;color:var(--mu)}
+input,textarea{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px;margin-top:6px}
+textarea{min-height:70px;resize:vertical}
+.row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.log div{font-size:13px;padding:4px 0;border-bottom:1px dashed var(--bd)}
+.warn{background:var(--ac2);padding:8px 10px;border-radius:10px;font-size:13px;margin-bottom:10px}
+.day.h:not(.s){background:rgba(214,140,40,.2)}
+.day.sh:not(.s){color:var(--mu)}
+.hl{font-size:12px;color:var(--mu);margin-top:8px;line-height:1.7}
+.warn{cursor:pointer}
+.hn{font-size:8px;line-height:1.15;color:var(--hol);font-weight:600;max-width:100%;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.day.s .hn{color:#fff}
+.hb{font-size:9px;color:var(--mu);line-height:1}
+.day.s .hb{color:#fff}
+.sab{margin-top:10px;padding-top:10px;border-top:1px dashed var(--bd)}
+.sab b{display:block}
+select{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:6px;margin-top:6px}
+.new{animation:fl 2s}
+@keyframes fl{from{background:var(--ac2)}to{background:transparent}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1><span>📔 יומן משותף</span><span><button id="rm">🔑 קוד</button> <button id="nm"></button></span></h1>
+  <div id="warn" class="warn" hidden></div>
+  <div id="ios" class="warn" hidden></div>
+  <div class="card">
+    <div class="nav"><button id="nx">‹</button><span id="mt"></span><button id="pv">›</button></div>
+    <div class="grid" id="g"></div><div id="hl" class="hl"></div>
+    <div class="sab"><b id="sp"></b><div id="st" class="m"></div><select id="ct" aria-label="עיר"></select></div>
+  </div>
+  <div class="card">
+    <div class="nav"><span id="dt"></span><button class="p" id="add">+ רישום</button></div>
+    <div id="form" hidden>
+      <input id="ti" placeholder="כותרת" maxlength="100">
+      <input id="tm" type="time">
+      <textarea id="tx" placeholder="מה קורה ביום הזה?" maxlength="2000"></textarea>
+      <div class="row"><button class="p" id="sv">שמירה</button><button id="cn">ביטול</button></div>
+    </div>
+    <div id="list"></div>
+  </div>
+  <div class="card log"><b>🔔 שינויים אחרונים</b><div id="lg"><span class="m">אין עדיין שינויים</span></div></div>
+</div>
+<script>
+(function(){
+var HM=["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"];
+var DN=["א","ב","ג","ד","ה","ו","ש"];
+var $=function(i){return document.getElementById(i)};
+var today=new Date(),cur=new Date(today.getFullYear(),today.getMonth(),1);
+var sel=ymd(today),entries={},logs=[],editId=null,db=null,seen=false;
+var me="";try{me=localStorage.getItem("diary_name")||""}catch(e){}
+function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function ask(){var n=prompt("איך לקרוא לך? (השם יוצג לשאר המשתתפים)",me||"");if(n&&n.trim()){me=n.trim().slice(0,30);try{localStorage.setItem("diary_name",me)}catch(e){}}$("nm").textContent="👤 "+(me||"הגדר שם")}
+function who(){if(!me)ask();return me||"אנונימי"}
+function changeRoom(first){var r=prompt("קוד היומן המשותף (בחרו קוד ארוך וייחודי, ושתפו אותו רק עם המשתתפים):",localStorage.getItem("diary_room")||"");if(r&&r.trim()){try{localStorage.setItem("diary_room",r.trim().replace(/[\/\s]/g,"_"))}catch(e){}if(!first)location.reload()}}
+$("rm").onclick=function(){changeRoom(false)};
+$("nm").onclick=ask;$("nm").textContent="👤 "+(me||"הגדר שם");
+
+var HMAP={};
+function col(n){var h=0;n=n||"";for(var i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))%360;return "hsl("+h+",55%,50%)"}
+function hd(d){var o={};new Intl.DateTimeFormat("en-u-ca-hebrew",{day:"numeric",month:"long"}).formatToParts(d).forEach(function(x){o[x.type]=x.value});
+  var m=(o.month||"").toLowerCase().replace(/[^a-z ]/g,"").trim();
+  if(/tishri|tishrei/.test(m))m="tishri";else if(/heshvan|cheshvan/.test(m))m="heshvan";else if(/tevet|tebeth/.test(m))m="tevet";else if(/shevat|shvat/.test(m))m="shevat";else if(/tamuz|tammuz/.test(m))m="tamuz";else if(/^adar/.test(m))m=(m==="adar i")?"adar1":"adar2";
+  return m+(+o.day)}
+function holidays(y){if(HMAP[y])return HMAP[y];var R={};
+  function sh(t,n){return new Date(t.getFullYear(),t.getMonth(),t.getDate()+n,12)}
+  function add(t,n){var k=ymd(t);R[k]=R[k]?R[k]+" · "+n:n}
+  var T={tishri1:"ראש השנה",tishri2:"ראש השנה",tishri10:"יום כיפור",tishri15:"סוכות",tishri16:"חול המועד סוכות",tishri17:"חול המועד סוכות",tishri18:"חול המועד סוכות",tishri19:"חול המועד סוכות",tishri20:"חול המועד סוכות",tishri21:"הושענא רבה",tishri22:"שמחת תורה",shevat15:"ט״ו בשבט",adar214:"פורים",adar215:"שושן פורים",nisan15:"פסח",nisan16:"חול המועד פסח",nisan17:"חול המועד פסח",nisan18:"חול המועד פסח",nisan19:"חול המועד פסח",nisan20:"חול המועד פסח",nisan21:"שביעי של פסח",iyar18:"ל״ג בעומר",iyar28:"יום ירושלים",sivan6:"שבועות"};
+  for(var t=new Date(y-1,11,1,12);t<=new Date(y,11,31,12);t=sh(t,1)){
+    var k=hd(t),w=t.getDay();
+    if(T[k])add(t,T[k]);
+    if(k==="kislev25")for(var i=0;i<8;i++)add(sh(t,i),"חנוכה");
+    if(k==="nisan27")add(w===5?sh(t,-1):w===0?sh(t,1):t,"יום השואה");
+    if(k==="iyar5"){var a=w===5?sh(t,-1):w===6?sh(t,-2):w===1?sh(t,1):t;add(sh(a,-1),"יום הזיכרון");add(a,"יום העצמאות")}
+    if(k==="av9")add(w===6?sh(t,1):t,"תשעה באב");
+  }
+  HMAP[y]=R;return R}
+function gem(n){var u=["","א","ב","ג","ד","ה","ו","ז","ח","ט"],t=["","י","כ","ל","מ","נ","ס","ע","פ","צ"],h=["","ק","ר","ש","ת"],s="";
+  while(n>=400){s+="ת";n-=400}
+  if(n>=100){s+=h[Math.floor(n/100)];n%=100}
+  if(n===15)s+="טו";else if(n===16)s+="טז";else{s+=t[Math.floor(n/10)]+u[n%10]}
+  return s.length>1?s.slice(0,-1)+"״"+s.slice(-1):s+"׳"}
+function hp(d){var o={},e={};
+  new Intl.DateTimeFormat("he-u-ca-hebrew",{month:"long"}).formatToParts(d).forEach(function(x){o[x.type]=x.value});
+  new Intl.DateTimeFormat("en-u-ca-hebrew",{day:"numeric",year:"numeric"}).formatToParts(d).forEach(function(x){e[x.type]=x.value});
+  return {day:gem(+e.day),month:o.month,year:gem((+(e.year||e.relatedYear))%1000)}}
+function hday(d){try{return hp(d).day}catch(e){return ""}}
+function hmonth(){try{var a=hp(new Date(cur.getFullYear(),cur.getMonth(),1,12)),b=hp(new Date(cur.getFullYear(),cur.getMonth()+1,0,12));return a.month===b.month?a.month+" "+a.year:a.month+"–"+b.month+" "+b.year}catch(e){return ""}}
+var CITIES=[["ירושלים",31.7683,35.2137,40],["תל אביב",32.0853,34.7818,20],["חיפה",32.794,34.9896,30],["באר שבע",31.253,34.7915,20],["נתניה",32.3215,34.8532,20],["אשדוד",31.8044,34.6553,20],["ראשון לציון",31.973,34.7925,20],["פתח תקווה",32.0841,34.8878,20],["בני ברק",32.0807,34.8338,20],["רמת גן",32.0684,34.8248,20],["חולון",32.0158,34.7874,20],["רחובות",31.8928,34.8113,20],["מודיעין",31.8969,35.0104,20],["בית שמש",31.7469,34.9881,20],["אשקלון",31.6688,34.5743,20],["כפר סבא",32.178,34.9076,20],["טבריה",32.7959,35.5312,30],["צפת",32.9646,35.496,30],["אילת",29.5577,34.9519,20],["📍 המיקום שלי (GPS)",0,0,20]];
+var cityI=0,myLoc=null;try{cityI=+localStorage.getItem("diary_city")||0}catch(e){}
+var ct=$("ct");CITIES.forEach(function(c,i){var o=document.createElement("option");o.value=i;o.textContent=c[0];ct.appendChild(o)});ct.value=cityI;
+function locate(){if(!navigator.geolocation){$("st").textContent="המכשיר לא תומך באיתור מיקום";return}$("st").textContent="מאתר מיקום…";navigator.geolocation.getCurrentPosition(function(r){myLoc=[r.coords.latitude,r.coords.longitude];renderShabbat()},function(){$("st").textContent="לא ניתן לאתר מיקום — בחרו עיר מהרשימה";cityI=0;ct.value=0},{timeout:8000})}
+ct.onchange=function(){cityI=+ct.value;try{localStorage.setItem("diary_city",cityI)}catch(e){}if(cityI===CITIES.length-1&&!myLoc){locate();return}renderShabbat()};
+function renderShabbat(){
+  var sp=$("sp"),st=$("st"),H=window.hebcal;sp.textContent="";
+  if(!H||!H.HebrewCalendar||!H.Location){st.textContent="פרשת השבוע וזמני שבת דורשים חיבור לאינטרנט";return}
+  var p=sel.split("-"),d=new Date(+p[0],+p[1]-1,+p[2],12),sat=new Date(d.getFullYear(),d.getMonth(),d.getDate()+((6-d.getDay()+7)%7),12),fri=new Date(sat.getFullYear(),sat.getMonth(),sat.getDate()-1,12);
+  var c=CITIES[cityI],lat=c[1],lon=c[2];
+  if(cityI===CITIES.length-1){if(!myLoc){st.textContent="בחרו עיר או אשרו איתור מיקום";return}lat=myLoc[0];lon=myLoc[1]}
+  try{
+    var loc=new H.Location(lat,lon,true,"Asia/Jerusalem",c[0],"IL");
+    var ev=H.HebrewCalendar.calendar({start:fri,end:sat,sedrot:true,candlelighting:true,il:true,location:loc,candleLightingMins:c[3],locale:"he"});
+    var par="",ex=[],cl="",hv="";
+    ev.forEach(function(e){var ds=e.getDesc();
+      if(ds.indexOf("Parashat")===0)par=e.render("he-x-NoNikud");
+      else if(ds==="Candle lighting")cl=e.eventTimeStr;
+      else if(ds==="Havdalah")hv=e.eventTimeStr;
+      else if(ds.indexOf("Rosh Chodesh")!==0&&ds.indexOf("Shabbat Mevarchim")!==0)ex.push(e.render("he-x-NoNikud"))});
+    var h=hp(sat);
+    sp.textContent="🕯️ "+(par||"שבת")+(ex.length?" · "+ex.join(" · "):"")+" · "+h.day+" ב"+h.month;
+    st.textContent="כניסת שבת (ערב "+fri.getDate()+"/"+(fri.getMonth()+1)+"): "+(cl||"—")+"  ·  צאת שבת: "+(hv||"—")+"  ·  "+(cityI===CITIES.length-1?"לפי GPS":c[0]);
+  }catch(e){st.textContent="לא ניתן לחשב זמנים כרגע"}
+}
+function renderCal(){
+  $("mt").textContent=HM[cur.getMonth()]+" "+cur.getFullYear()+" · "+hmonth();
+  var HOL={};try{HOL=holidays(cur.getFullYear())}catch(e){}
+  var h=DN.map(function(d){return '<div class="dn">'+d+'</div>'}).join("");
+  var first=cur.getDay(),n=new Date(cur.getFullYear(),cur.getMonth()+1,0).getDate();
+  for(var i=0;i<first;i++)h+="<div></div>";
+  var cnt={};Object.keys(entries).forEach(function(k){var d=entries[k].date;cnt[d]=(cnt[d]||0)+1});
+  for(var d=1;d<=n;d++){
+    var k=cur.getFullYear()+"-"+String(cur.getMonth()+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+    h+='<button class="day'+(k===ymd(today)?" t":"")+(k===sel?" s":"")+(HOL[k]?" h":"")+((first+d-1)%7===6?" sh":"")+'" data-d="'+k+'">'+d+'<span class="hb">'+hday(new Date(cur.getFullYear(),cur.getMonth(),d,12))+'</span>'+(HOL[k]?'<span class="hn">'+HOL[k].replace(/חול המועד/g,"חוה״מ")+'</span>':"")+(cnt[k]?'<span class="dot">● '+cnt[k]+'</span>':"")+"</button>";
+  }
+  $("g").innerHTML=h;
+  var pre=cur.getFullYear()+"-"+String(cur.getMonth()+1).padStart(2,"0"),ks=Object.keys(HOL).filter(function(k){return k.indexOf(pre)===0}).sort(),out=[],i=0;
+  while(i<ks.length){var j=i;while(j+1<ks.length&&HOL[ks[j+1]]===HOL[ks[i]]&&+ks[j+1].slice(8)===+ks[j].slice(8)+1)j++;out.push((j>i?(+ks[i].slice(8))+"–"+(+ks[j].slice(8)):(+ks[i].slice(8)))+" "+HOL[ks[i]]);i=j+1}
+  $("hl").textContent=out.length?"🕎 "+out.join("  |  "):"";
+  $("g").querySelectorAll(".day").forEach(function(b){b.onclick=function(){sel=b.dataset.d;closeForm();render()}});
+}
+function renderList(){
+  var p=sel.split("-");var hn="";try{hn=holidays(+p[0])[sel]||""}catch(e){}
+  $("dt").textContent=+p[2]+" ב"+HM[+p[1]-1]+" "+p[0]+(hn?" · "+hn:"");
+  try{var hh=hp(new Date(+p[0],+p[1]-1,+p[2],12));$("dt").textContent+=" · "+hh.day+" ב"+hh.month+" "+hh.year}catch(e){}
+  var L=Object.keys(entries).map(function(k){return entries[k]}).filter(function(e){return e.date===sel})
+    .sort(function(a,b){return (a.time||"").localeCompare(b.time||"")||a.ts-b.ts});
+  var box=$("list");box.textContent="";
+  if(!L.length){var s=document.createElement("div");s.className="m";s.style.marginTop="8px";s.textContent="אין רישומים ליום זה";box.appendChild(s);return}
+  L.forEach(function(e){
+    var d=document.createElement("div");d.className="e";d.style.borderRight="4px solid "+col(e.author);
+    var t=document.createElement("b");t.textContent=(e.time?e.time+" · ":"")+(e.title||"ללא כותרת");d.appendChild(t);
+    if(e.text){var x=document.createElement("div");x.style.whiteSpace="pre-wrap";x.textContent=e.text;d.appendChild(x)}
+    var m=document.createElement("div");m.className="m";m.textContent="✍️ "+e.author+(e.editedBy?" · נערך ע״י "+e.editedBy:"");d.appendChild(m);
+    var r=document.createElement("div");r.className="row";
+    var be=document.createElement("button");be.textContent="עריכה";be.onclick=function(){openForm(e)};
+    var bd=document.createElement("button");bd.textContent="מחיקה";bd.className="d";bd.onclick=function(){del(e)};
+    r.appendChild(be);r.appendChild(bd);d.appendChild(r);box.appendChild(d);
+  });
+}
+function renderLog(){
+  var box=$("lg");if(!logs.length)return;box.textContent="";
+  logs.slice().sort(function(a,b){return b.ts-a.ts}).slice(0,15).forEach(function(l){
+    var d=document.createElement("div");
+    var t=new Date(l.ts);
+    d.textContent=l.author+" "+l.action+" „"+l.title+"” · "+t.toLocaleString("he-IL",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+    box.appendChild(d);
+  });
+}
+function render(){renderCal();renderList();renderLog();renderShabbat()}
+function openForm(e){editId=e?e.id:null;$("ti").value=e?e.title:"";$("tm").value=e?(e.time||""):"";$("tx").value=e?e.text:"";$("form").hidden=false;$("ti").focus()}
+function closeForm(){$("form").hidden=true;editId=null}
+$("add").onclick=function(){openForm(null)};$("cn").onclick=closeForm;
+$("pv").onclick=function(){cur=new Date(cur.getFullYear(),cur.getMonth()-1,1);renderCal()};
+$("nx").onclick=function(){cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);renderCal()};
+
+function logIt(action,title){
+  var l={action:action,title:title,author:who(),ts:Date.now()};
+  var id="l"+l.ts+Math.random().toString(36).slice(2,6);
+  if(db){db.collection("log").doc(id).set(l).catch(function(){})}else{logs.push(l);renderLog()}
+}
+function save(o){
+  if(db){return db.collection("entries").doc(o.id).set(o).catch(function(e){alert("השמירה נכשלה: "+((e&&e.message)||""))})}
+  entries[o.id]=o;render();return Promise.resolve();
+}
+$("sv").onclick=function(){
+  var title=$("ti").value.trim(),text=$("tx").value.trim();
+  if(!title&&!text)return;
+  var a=who(),o;
+  if(editId){var old=entries[editId];o={id:editId,date:old.date,title:title,text:text,time:$("tm").value,author:old.author,editedBy:a,ts:old.ts};logIt("עדכן/ה את",title||"רישום")}
+  else{var ts=Date.now();o={id:"e"+ts+Math.random().toString(36).slice(2,6),date:sel,title:title,text:text,time:$("tm").value,author:a,ts:ts};logIt("הוסיף/ה את",title||"רישום")}
+  save(o);closeForm();
+};
+function del(e){
+  if(!confirm("למחוק את הרישום?"))return;
+  logIt("מחק/ה את",e.title||"רישום");
+  if(db){db.collection("entries").doc(e.id).delete().catch(function(){})}else{delete entries[e.id];render()}
+}
+
+render();
+(function(){try{var c=document.createElement("canvas");c.width=c.height=180;var x=c.getContext("2d");x.fillStyle="#2f6f5e";x.fillRect(0,0,180,180);x.font="110px serif";x.textAlign="center";x.textBaseline="middle";x.fillText("📔",90,98);var l=document.createElement("link");l.rel="apple-touch-icon";l.href=c.toDataURL("image/png");document.head.appendChild(l)}catch(e){}
+  var ios=/iphone|ipad/i.test(navigator.userAgent),nd="";try{nd=localStorage.getItem("diary_ios")}catch(e){}
+  if(ios&&!window.navigator.standalone&&!nd){var b=$("ios");b.hidden=false;b.textContent="📱 להתקנה באייפון: ב-Safari לחצו על כפתור השיתוף ← „הוסף למסך הבית”. (לחצו כאן לסגירה)";b.onclick=function(){b.hidden=true;try{localStorage.setItem("diary_ios","1")}catch(e){}}}})();
+(async function(){
+  var C=window.FIREBASE_CONFIG||{};
+  var room="";try{room=localStorage.getItem("diary_room")||""}catch(e){}
+  if(C.apiKey&&C.apiKey.indexOf("PASTE")!==0){
+    if(!room)changeRoom(true);
+    room=(function(){try{return localStorage.getItem("diary_room")||""}catch(e){return ""}})();
+    try{
+      var A=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+      var F=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+      var fdb=F.getFirestore(A.initializeApp(C));
+      if(room)db={collection:function(name){
+        var col=F.collection(fdb,"rooms",room,name);
+        return {onSnapshot:function(n,e){return F.onSnapshot(col,function(s){n({docs:s.docs.map(function(d){return {id:d.id,data:function(){return d.data()}}})})},e)},
+          doc:function(id){var r=F.doc(fdb,"rooms",room,name,id);return {set:function(o){return F.setDoc(r,o)},delete:function(){return F.deleteDoc(r)}}}}}}
+    }catch(e){db=null}
+  }
+  if(!db){var w=$("warn");w.hidden=false;w.textContent="מצב מקומי: לא הוגדר חיבור ל-Firebase או קוד יומן, ולכן הרישומים לא משותפים.";return}
+  db.collection("entries").onSnapshot(function(s){
+    var n={};s.docs.forEach(function(d){n[d.id]=d.data()});entries=n;render();
+  },function(){});
+  db.collection("log").onSnapshot(function(s){
+    logs=s.docs.map(function(d){return d.data()});renderLog();
+  },function(){});
+})();
+})();
+</script>
+</body>
+</html>
